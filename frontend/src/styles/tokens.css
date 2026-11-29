@@ -1,0 +1,39 @@
+/* Matriz — design tokens (neo-brutalismo: papel creme, tinta preta, cores elétricas) */
+:root {
+  --paper: #fff8e7;
+  --paper-2: #f6ecd2;
+  --card: #ffffff;
+  --ink: #111111;
+  --ink-2: #3b3a36;
+  --muted: #6e6656;
+
+  --lime: #c6ff3d;
+  --pink: #ff4fd8;
+  --blue: #3d5afe;
+  --orange: #ff7a1a;
+  --yellow: #ffd23f;
+  --mint: #5ce1b9;
+  --red: #ff4d4d;
+  --lilac: #b69cff;
+
+  --font: "Space Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --line: 2.5px;
+  --border: var(--line) solid var(--ink);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 5px 5px 0 var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow-lg: 8px 8px 0 var(--ink);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --ease: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
