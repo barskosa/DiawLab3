@@ -1,0 +1,30 @@
+@startuml
+!pragma layout smetana
+title Matriz — Diagrama de Pacotes / Arquitetura (v1)
+skinparam shadowing false
+skinparam backgroundColor #FFF8E7
+skinparam package {
+  BorderColor #111111
+  BorderThickness 2
+  BackgroundColor #FFFFFF
+}
+
+package "frontend (React + Vite)" as FE {
+  package pages
+  package services
+}
+package "backend (Spring Boot)" as BE {
+  package controller
+  package service
+  package model
+  package repository
+}
+database "MongoDB Atlas" as DB
+
+pages ..> services
+services ..> controller : HTTP/JSON
+controller ..> service
+service ..> model
+service ..> repository
+repository ..> DB
+@enduml
