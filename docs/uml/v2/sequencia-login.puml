@@ -1,0 +1,34 @@
+@startuml
+title Matriz — Sequência: login com validação de senha (v2)
+skinparam shadowing false
+skinparam backgroundColor #FFF8E7
+skinparam sequence {
+  ParticipantBorderColor #111111
+  ParticipantBackgroundColor #FFFFFF
+  LifeLineBorderColor #111111
+}
+actor Usuário
+participant "Login.jsx" as UI
+participant AuthController
+participant AuthService
+participant UsuarioRepository
+participant "Usuario" as U
+participant TokenService
+
+Usuário -> UI : usuário + senha
+UI -> AuthController : POST /api/auth/login
+AuthController -> AuthService : login(request)
+AuthService -> UsuarioRepository : findByLogin(login)
+UsuarioRepository --> AuthService : Optional<Usuario>
+AuthService -> U : autenticar(senha, BCrypt)
+alt senha válida
+  AuthService -> TokenService : emitir(usuario)
+  TokenService --> AuthService : JWT (sub, perfil, exp)
+  AuthService --> AuthController : LoginResponse
+  AuthController --> UI : 200 {token, usuario}
+  UI -> UI : guarda sessão e abre a área do perfil
+else usuário inexistente ou senha inválida
+  AuthService --> AuthController : BadCredentialsException
+  AuthController --> UI : 401 "Usuário ou senha inválidos."
+end
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+title Matriz — Sequência: encerramento do período de matrículas (v2)
+skinparam shadowing false
+skinparam backgroundColor #FFF8E7
+skinparam sequence {
+  ParticipantBorderColor #111111
+  ParticipantBackgroundColor #FFFFFF
+  LifeLineBorderColor #111111
+}
+actor Secretaria
+participant "EncerramentoAgendado\n(fim do período)" as JOB
+participant CurriculoService
+participant Curriculo
+participant Oferta
+participant Matricula
+participant CobrancaService
+participant "<<porta>>\nSistemaCobrancas" as SC
+
+alt manual
+  Secretaria -> CurriculoService : POST /api/curriculos/{id}/encerrar
+else automático
+  JOB -> CurriculoService : encerrarVencidos()
+end
+CurriculoService -> Curriculo : encerrarMatriculas(agora)
+note right: bloqueia novas matrículas
+loop cada oferta do semestre
+  CurriculoService -> Oferta : consolidar()
+  alt inscritos >= 3
+    Oferta -> Oferta : status = ATIVA
+  else inscritos < 3
+    Oferta -> Oferta : status = CANCELADA
+    CurriculoService -> Matricula : marcarDisciplinaCancelada(agora)
+  end
+end
+loop cada aluno com matrícula no semestre
+  CurriculoService -> CobrancaService : notificar(aluno, curriculo, true)
+  CobrancaService -> SC : notificarInscricao(itens ativos, definitiva)
+  note right: cobrança EMITIDA
+end
+CurriculoService --> Secretaria : EncerramentoResponse\n(ativas, canceladas, alunos notificados)
+@enduml

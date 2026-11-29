@@ -1,0 +1,41 @@
+@startuml
+title Matriz — Sequência: aluno se matricula em uma disciplina (v2)
+skinparam shadowing false
+skinparam backgroundColor #FFF8E7
+skinparam sequence {
+  ParticipantBorderColor #111111
+  ParticipantBackgroundColor #FFFFFF
+  LifeLineBorderColor #111111
+}
+actor Aluno
+participant "PainelAluno.jsx" as UI
+participant AlunoController
+participant MatriculaService
+participant Curriculo
+participant "Aluno" as A
+participant AtualizadorOferta
+participant Oferta
+participant MatriculaRepository
+participant CobrancaService
+participant "<<porta>>\nSistemaCobrancas" as SC
+
+Aluno -> UI : + Obrigatória / + Optativa
+UI -> AlunoController : POST /api/aluno/matriculas {ofertaId, tipo}
+AlunoController -> MatriculaService : matricular(alunoId, req)
+MatriculaService -> Curriculo : validarAceitaMatriculas(hoje)
+note right: período aberto e\ndentro das datas
+MatriculaService -> A : validarNovaMatricula(ofertaId, tipo, ativas)
+note right: máx. 4 obrigatórias,\n2 optativas, sem duplicar
+MatriculaService -> AtualizadorOferta : alterar(ofertaId, registrarInscricao)
+loop até salvar (bloqueio otimista @Version)
+  AtualizadorOferta -> Oferta : registrarInscricao()
+  note right: inscritos++\n60 alunos => LOTADA
+end
+MatriculaService -> MatriculaRepository : save(Matricula ATIVA)
+MatriculaService -> CobrancaService : notificar(aluno, curriculo, false)
+CobrancaService -> SC : notificarInscricao(itens)
+SC --> CobrancaService : cobrança PREVIA atualizada
+MatriculaService --> AlunoController : MatriculaResponse
+AlunoController --> UI : 201 Created
+UI -> UI : atualiza grade, vagas e cobrança
+@enduml
