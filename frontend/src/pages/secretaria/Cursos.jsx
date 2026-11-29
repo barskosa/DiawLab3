@@ -57,7 +57,7 @@ export default function Cursos() {
       {dados.length === 0 ? <Empty titulo="Nenhum curso cadastrado" /> : (
         <div className="grid grid--cards">
           {dados.map((c) => (
-            <article key={c.id} className="card stack">
+            <article key={c.id} className="card stack" style={{ alignContent: "start" }}>
               <span className="eyebrow">{c.totalDisciplinas} disciplina(s)</span>
               <h2>{c.nome}</h2>
               <div className="stat"><span className="stat__value">{c.creditos}</span><span className="stat__label">créditos</span></div>

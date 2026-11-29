@@ -27,6 +27,7 @@
 
 ## 🚧 Status do Projeto
 
+[![CI](https://img.shields.io/github/actions/workflow/status/barskosa/DiawLab3/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=111111)](https://github.com/barskosa/DiawLab3/actions/workflows/ci.yml)
 [![Versão](https://img.shields.io/badge/Versão-v1.0.0-c6ff3d?style=for-the-badge&labelColor=111111)](#)
 ![Java](https://img.shields.io/badge/Java-25-ff4fd8?style=for-the-badge&logo=openjdk&logoColor=white&labelColor=111111)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.10-ff4fd8?style=for-the-badge&logo=springboot&logoColor=white&labelColor=111111)
@@ -34,10 +35,10 @@
 ![React](https://img.shields.io/badge/React-19-3d5afe?style=for-the-badge&logo=react&logoColor=white&labelColor=111111)
 ![Vite](https://img.shields.io/badge/Vite-7-3d5afe?style=for-the-badge&logo=vite&logoColor=white&labelColor=111111)
 ![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-8.0-c6ff3d?style=for-the-badge&logo=mongodb&logoColor=white&labelColor=111111)
-![Testes](https://img.shields.io/badge/testes-26_passando-c6ff3d?style=for-the-badge&labelColor=111111)
+![Testes](https://img.shields.io/badge/testes-27_passando-c6ff3d?style=for-the-badge&labelColor=111111)
 [![Licença](https://img.shields.io/badge/Licença-MIT-ffd23f?style=for-the-badge&labelColor=111111)](#-licença)
 
-✅ **Concluído** — todas as histórias de usuário implementadas, testadas e documentadas.
+✅ **Concluído** — todas as histórias de usuário implementadas, testadas e documentadas. A cada push, o **GitHub Actions** executa os testes do back-end (com MongoDB real via Testcontainers) e do front-end.
 
 ---
 
@@ -72,6 +73,7 @@
 ---
 
 ## 🔗 Links Úteis
+* 💾 **Repositório:** <https://github.com/barskosa/DiawLab3>
 * 📄 **Enunciado:** [`docs/enunciado-lab03.pdf`](docs/enunciado-lab03.pdf)
 * 🧩 **Modelos UML (todas as versões):** [`docs/uml`](docs/uml)
 * 🔁 **Histórico de modelagem v1 → v2 e alinhamento com o código:** [`docs/MODELAGEM.md`](docs/MODELAGEM.md)
@@ -175,6 +177,7 @@ Atores: **Aluno**, **Professor**, **Secretaria** e o sistema externo de **Cobran
 
 * **Containerização:** Docker e Docker Compose (MongoDB + API + Nginx)
 * **Testes:** JUnit 5, Spring MockMvc, Testcontainers (MongoDB real), `node:test`
+* **CI:** GitHub Actions (`.github/workflows/ci.yml`) — testes e build do back-end e do front-end
 * **Modelagem:** PlantUML (fontes `.puml` + imagens `.svg` versionadas)
 
 ---
@@ -251,7 +254,7 @@ Erros seguem o formato `{"mensagem": "...", "campos": {"campo": "erro"}}` — **
 ### Pré-requisitos
 
 * **Java JDK 25** (back-end) — o Maven Wrapper (`./mvnw`) baixa o Maven automaticamente
-* **Node.js 20+** e **npm** (front-end)
+* **Node.js 20.19+** (ou 22 LTS) e **npm** (front-end — exigência do Vite 7)
 * Uma conta no **MongoDB Atlas** (ou Docker para um MongoDB local)
 * **Docker** (opcional — para o Docker Compose e para os testes de integração com Testcontainers)
 
@@ -269,7 +272,7 @@ Defina como variáveis do sistema **ou** copie `backend/.env.example` para `back
 | `MONGODB_DATABASE` | Nome do banco | `matriz` |
 | `JWT_SECRET` | Segredo HMAC do JWT (**mínimo 32 caracteres**) | `uma-frase-longa-e-aleatoria-com-32+chars` |
 | `JWT_EXPIRATION_MINUTES` | Validade do token | `480` |
-| `CORS_ALLOWED_ORIGINS` | Origens permitidas (se o front estiver em outro domínio) | `http://localhost:5173` |
+| `CORS_ALLOWED_ORIGINS` | Origens extras permitidas, só necessário se o front for publicado em **outro domínio** (via proxy do Vite/Nginx já é mesma origem) | `https://matriz-web.vercel.app` |
 | `SEED_ENABLED` | Popular dados de demonstração quando o banco estiver vazio | `true` |
 | `PORT` | Porta HTTP da API | `8080` |
 
@@ -280,7 +283,7 @@ Copie `frontend/.env.example` para `frontend/.env.local` se precisar mudar a URL
 | Variável | Descrição | Exemplo |
 | :--- | :--- | :--- |
 | `VITE_API_URL` | URL base da API (padrão `/api`, via proxy do Vite) | `https://minha-api.onrender.com/api` |
-| `API_PROXY_TARGET` | Alvo do proxy do Vite em desenvolvimento | `http://127.0.0.1:8080` |
+| `API_PROXY_TARGET` | Variável do shell (não vai para o bundle): alvo do proxy `/api` do Vite em desenvolvimento | `http://127.0.0.1:8080` |
 
 ---
 
@@ -400,6 +403,7 @@ As imagens Docker (`backend/Dockerfile`, `frontend/Dockerfile`) podem ser public
 .
 ├── README.md                     # 📘 Documentação principal (histórias de usuário incluídas)
 ├── LICENSE                       # ⚖️ Licença MIT
+├── .github/workflows/ci.yml      # 🤖 CI: testes e build a cada push
 ├── docker-compose.yml            # 🐳 MongoDB + API + front-end
 ├── .env.example                  # 🧩 Variáveis do docker-compose (Atlas)
 │
@@ -466,12 +470,20 @@ As imagens Docker (`backend/Dockerfile`, `frontend/Dockerfile`) podem ser public
 | <img src="docs/images/professor-turmas.png" alt="Turmas do professor" width="420"> | <img src="docs/images/secretaria-visao.png" alt="Visão geral" width="420"> |
 | **Secretaria — currículo do semestre** | **Secretaria — encerrar período** |
 | <img src="docs/images/secretaria-curriculos.png" alt="Currículos" width="420"> | <img src="docs/images/secretaria-encerrar.png" alt="Encerrar período" width="420"> |
-| **Secretaria — cursos** | **Secretaria — disciplinas** |
+| **Secretaria — cursos e suas disciplinas** | **Secretaria — disciplinas** |
 | <img src="docs/images/secretaria-cursos.png" alt="Cursos" width="420"> | <img src="docs/images/secretaria-disciplinas.png" alt="Disciplinas" width="420"> |
 | **Secretaria — pessoas** | **Secretaria — novo cadastro** |
 | <img src="docs/images/secretaria-usuarios.png" alt="Pessoas" width="420"> | <img src="docs/images/secretaria-novo-usuario.png" alt="Novo usuário" width="420"> |
-| **Secretaria — cobranças notificadas** | **Mobile — aluno** |
-| <img src="docs/images/secretaria-cobrancas.png" alt="Cobranças" width="420"> | <img src="docs/images/mobile-aluno.png" alt="Versão mobile" width="200"> |
+| **Secretaria — cobranças notificadas** | |
+| <img src="docs/images/secretaria-cobrancas.png" alt="Cobranças" width="420"> | |
+
+### 📱 Versão Mobile
+
+A interface é responsiva: no celular a grade vira 2 colunas e o menu passa para uma faixa rolável.
+
+| Aluno — matrícula no celular |
+| :---: |
+| <img src="docs/images/mobile-aluno.png" alt="Versão mobile do painel do aluno" height="500"> |
 
 ### 💻 Exemplo de Saída no Terminal (API)
 
@@ -515,7 +527,7 @@ INFO  CurriculoService      : Semestre 2026/2 encerrado: 2 ofertas ativas, 1 can
 
 ## 🧪 Testes
 
-### Back-end — unitários e de integração (26 testes no total com o front)
+### Back-end — 21 testes unitários e de integração (27 no total com o front)
 
 ```bash
 cd backend
@@ -527,7 +539,7 @@ cd backend
 | `OfertaTest` | unitário | Lotação em 60, reabertura ao cancelar, ativação com ≥ 3, cancelamento com < 3 |
 | `AlunoTest` | unitário | Limite 4 + 2, matrícula duplicada, autenticação com BCrypt |
 | `CurriculoTest` | unitário | Período/ciclo de vida do currículo, recálculo da cobrança |
-| `AutenticacaoIntegrationTest` | integração | 401 sem login, senha errada, 403 entre perfis, validação de campos |
+| `AutenticacaoIntegrationTest` | integração | 401 sem login, senha errada, 403 entre perfis, validação de campos, política de CORS |
 | `MatriculaFluxoIntegrationTest` | integração | Fluxo completo do semestre, **8 inscrições simultâneas na última vaga** (apenas 1 entra), regras da secretaria |
 
 *Ferramentas: JUnit 5, Spring MockMvc e **Testcontainers** (sobe um MongoDB 8 real — requer Docker).*
@@ -539,6 +551,10 @@ cd frontend
 npm test
 ```
 *Ferramenta: `node:test` (formatação de moeda/datas, ocupação de vagas, rótulos).*
+
+### Integração contínua
+
+O workflow [`ci.yml`](.github/workflows/ci.yml) roda `./mvnw test` (JDK 25) e `npm test` + `npm run build` (Node 22) a cada push e pull request.
 
 ---
 
