@@ -1,0 +1,199 @@
+@startuml
+!pragma layout smetana
+title Matriz — Diagrama de Classes do Domínio (v2 · alinhado ao código em br.com.matriz.model)
+skinparam shadowing false
+skinparam backgroundColor #FFF8E7
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #111111
+  BorderThickness 2
+  HeaderBackgroundColor #C6FF3D
+}
+skinparam enum {
+  HeaderBackgroundColor #FF4FD8
+}
+skinparam interface {
+  HeaderBackgroundColor #3D5AFE
+}
+hide empty members
+
+abstract class Usuario <<Document usuarios>> {
+  - id: String
+  - nome: String
+  - login: String {unique}
+  - email: String
+  - senhaHash: String
+  - perfil: Perfil
+  + autenticar(senha: String, encoder: PasswordEncoder): boolean
+  + definirSenha(senha: String, encoder: PasswordEncoder): void
+}
+class Aluno {
+  + {static} MAX_OBRIGATORIAS: int = 4
+  + {static} MAX_OPTATIVAS: int = 2
+  - matricula: String
+  - cursoId: String
+  + validarNovaMatricula(ofertaId: String, tipo: TipoMatricula, ativasNoSemestre: List<Matricula>): void
+  + {static} limitePara(tipo: TipoMatricula): int
+}
+class Professor {
+  - departamento: String
+  + leciona(oferta: Oferta): boolean
+}
+class Secretaria {
+  - setor: String
+}
+enum Perfil {
+  ALUNO
+  PROFESSOR
+  SECRETARIA
+}
+
+class Curso <<Document cursos>> {
+  - id: String
+  - nome: String {unique}
+  - creditos: int
+}
+class Disciplina <<Document disciplinas>> {
+  - id: String
+  - codigo: String {unique}
+  - nome: String
+  - creditos: int
+  - valor: BigDecimal
+  - cursoId: String
+}
+
+class Curriculo <<Document curriculos>> {
+  - id: String
+  - semestre: String {unique}
+  - periodo: PeriodoMatricula
+  - status: StatusCurriculo
+  - encerradoEm: Instant
+  + abrirMatriculas(): void
+  + encerrarMatriculas(agora: Instant): void
+  + aceitaMatriculas(hoje: LocalDate): boolean
+  + validarAceitaMatriculas(hoje: LocalDate): void
+  + podeSerAlterado(): boolean
+}
+class PeriodoMatricula <<record>> {
+  + inicio: LocalDate
+  + fim: LocalDate
+  + contem(data: LocalDate): boolean
+  + terminouAntesDe(data: LocalDate): boolean
+}
+enum StatusCurriculo {
+  EM_PREPARACAO
+  MATRICULAS_ABERTAS
+  MATRICULAS_ENCERRADAS
+}
+
+class Oferta <<Document ofertas>> {
+  + {static} MINIMO_ALUNOS: int = 3
+  + {static} MAXIMO_ALUNOS: int = 60
+  - id: String
+  - curriculoId: String
+  - disciplinaId: String
+  - professorId: String
+  - inscritos: int
+  - status: StatusOferta
+  - versao: Long <<@Version>>
+  + possuiVagas(): boolean
+  + vagasRestantes(): int
+  + registrarInscricao(): void
+  + liberarVaga(): void
+  + consolidar(): void
+}
+enum StatusOferta {
+  ABERTA
+  LOTADA
+  ATIVA
+  CANCELADA
+}
+
+class Matricula <<Document matriculas>> {
+  - id: String
+  - alunoId: String
+  - ofertaId: String
+  - curriculoId: String
+  - tipo: TipoMatricula
+  - status: StatusMatricula
+  - criadaEm: Instant
+  - canceladaEm: Instant
+  + estaAtiva(): boolean
+  + pertenceA(alunoId: String): boolean
+  + cancelar(agora: Instant): void
+  + marcarDisciplinaCancelada(agora: Instant): void
+}
+enum TipoMatricula {
+  OBRIGATORIA
+  OPTATIVA
+  - descricao: String
+  + descricao(): String
+}
+enum StatusMatricula {
+  ATIVA
+  CANCELADA
+  DISCIPLINA_CANCELADA
+}
+
+class Cobranca <<Document cobrancas>> {
+  - id: String
+  - alunoId: String
+  - curriculoId: String
+  - semestre: String
+  - itens: List<ItemCobranca>
+  - valorTotal: BigDecimal
+  - status: StatusCobranca
+  - notificacoes: int
+  - atualizadaEm: Instant
+  + atualizar(itens: List<ItemCobranca>, definitiva: boolean, agora: Instant): void
+}
+class ItemCobranca <<record>> {
+  + ofertaId: String
+  + codigo: String
+  + disciplina: String
+  + creditos: int
+  + tipo: TipoMatricula
+  + valor: BigDecimal
+}
+enum StatusCobranca {
+  PREVIA
+  EMITIDA
+}
+
+interface SistemaCobrancas <<porta>> {
+  + notificarInscricao(n: NotificacaoInscricao): void
+}
+class SistemaCobrancasLocal <<adaptador>>
+class NotificacaoInscricao <<record>> {
+  + alunoId: String
+  + curriculoId: String
+  + semestre: String
+  + itens: List<ItemCobranca>
+  + definitiva: boolean
+}
+
+Usuario <|-- Aluno
+Usuario <|-- Professor
+Usuario <|-- Secretaria
+Usuario --> Perfil
+
+Curso "1" <-- "0..*" Disciplina : cursoId
+Curso "1" <-- "0..*" Aluno : cursoId
+Curriculo *-- "1" PeriodoMatricula
+Curriculo --> StatusCurriculo
+Curriculo "1" <-- "0..*" Oferta : curriculoId
+Disciplina "1" <-- "0..*" Oferta : disciplinaId
+Professor "1" <-- "0..*" Oferta : professorId
+Oferta --> StatusOferta
+Aluno "1" <-- "0..6 ativas\npor semestre" Matricula : alunoId
+Oferta "1" <-- "0..60 ativas" Matricula : ofertaId
+Matricula --> TipoMatricula
+Matricula --> StatusMatricula
+Aluno "1" <-- "0..1 por semestre" Cobranca : alunoId
+Cobranca *-- "0..*" ItemCobranca
+Cobranca --> StatusCobranca
+SistemaCobrancas <|.. SistemaCobrancasLocal
+SistemaCobrancas ..> NotificacaoInscricao
+SistemaCobrancasLocal ..> Cobranca : mantém
+@enduml
