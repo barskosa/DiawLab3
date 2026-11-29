@@ -1,0 +1,80 @@
+@startuml
+!pragma layout smetana
+title Matriz — Diagrama de Classes (v1 · projeto estrutural inicial)
+skinparam shadowing false
+skinparam backgroundColor #FFF8E7
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #111111
+  BorderThickness 2
+  HeaderBackgroundColor #C6FF3D
+}
+
+abstract class Usuario {
+  - id: String
+  - nome: String
+  - login: String
+  - senha: String
+  + autenticar(senha: String): boolean
+}
+class Aluno {
+  - matricula: String
+  + matricular(d: Disciplina, tipo: TipoMatricula): Matricula
+  + cancelarMatricula(m: Matricula): void
+}
+class Professor {
+  - departamento: String
+  + consultarAlunos(d: Disciplina): List<Aluno>
+}
+class Secretaria {
+  + gerarCurriculo(semestre: String): Curriculo
+}
+class Curso {
+  - id: String
+  - nome: String
+  - creditos: int
+}
+class Disciplina {
+  - id: String
+  - nome: String
+  - creditos: int
+  - inscritos: int
+  - ativa: boolean
+  + possuiVagas(): boolean
+  + verificarAtivacao(): void
+}
+class Curriculo {
+  - id: String
+  - semestre: String
+  - inicioMatriculas: LocalDate
+  - fimMatriculas: LocalDate
+  + periodoAberto(): boolean
+}
+class Matricula {
+  - id: String
+  - tipo: TipoMatricula
+  - data: LocalDateTime
+  + cancelar(): void
+}
+enum TipoMatricula {
+  OBRIGATORIA
+  OPTATIVA
+}
+class SistemaCobrancas {
+  + notificar(aluno: Aluno, disciplinas: List<Disciplina>): void
+}
+
+Usuario <|-- Aluno
+Usuario <|-- Professor
+Usuario <|-- Secretaria
+Curso "1" *-- "1..*" Disciplina
+Aluno "*" --> "1" Curso
+Professor "1" -- "*" Disciplina : leciona
+Curriculo "1" o-- "*" Disciplina
+Aluno "1" -- "0..6" Matricula
+Matricula "*" --> "1" Disciplina
+Matricula --> TipoMatricula
+Secretaria ..> Curriculo
+Matricula ..> SistemaCobrancas : notifica
+@enduml
