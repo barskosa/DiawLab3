@@ -19,7 +19,9 @@ function baixarCsv(oferta, alunos) {
 export default function Turmas() {
   const { usuario } = useAuth();
   const { dados: ofertas, erro, carregando } = useApi(() => api.get("/professor/ofertas"));
-  const [selecionada, setSelecionada] = useState(null);
+  const [escolhida, setEscolhida] = useState(null);
+  const selecionada = escolhida ?? ofertas?.find((o) => o.inscritos > 0) ?? null;
+  const setSelecionada = setEscolhida;
   const alunos = useApi(() => (selecionada ? api.get(`/professor/ofertas/${selecionada.id}/alunos`) : Promise.resolve([])), [selecionada?.id]);
 
   const porSemestre = useMemo(() => {

@@ -16,8 +16,8 @@ export function Meter({ inscritos, maximo, minimo }) {
         {minimo && <div className="meter__min" style={{ left: `${(minimo / maximo) * 100}%` }} title={`Mínimo: ${minimo}`} />}
       </div>
       <div className="meter__legend">
-        <span>{inscritos}/{maximo} alunos</span>
-        <span>{inscritos >= (minimo ?? 0) ? "mínimo atingido ✓" : `faltam ${minimo - inscritos} p/ ativar`}</span>
+        <span>{inscritos}/{maximo}</span>
+        <span>{inscritos >= (minimo ?? 0) ? "mínimo ✓" : `faltam ${minimo - inscritos} p/ ativar`}</span>
       </div>
     </div>
   );
