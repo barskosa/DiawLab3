@@ -1,0 +1,81 @@
+@startuml
+!pragma layout smetana
+title Matriz — Diagrama de Casos de Uso (v2 · corrigido conforme implementação)
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor #FFF8E7
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #111111
+  BorderThickness 2
+}
+skinparam rectangle {
+  BorderColor #111111
+  BorderThickness 2
+}
+skinparam note {
+  BackgroundColor #FFD23F
+  BorderColor #111111
+}
+
+actor "Usuário" as User
+actor Aluno
+actor Professor
+actor Secretaria
+actor "Sistema de Cobranças" as Cobrancas <<sistema externo>>
+actor "Agendador" as Relogio <<tempo>>
+Aluno --|> User
+Professor --|> User
+Secretaria --|> User
+
+rectangle "Matriz — Sistema de Matrículas" {
+  usecase "UC01 Efetuar login\n(usuário e senha)" as UC01
+  usecase "UC02 Manter cursos" as UC02
+  usecase "UC03 Manter disciplinas" as UC03
+  usecase "UC04 Manter alunos,\nprofessores e secretaria" as UC04
+  usecase "UC05 Gerar currículo\ndo semestre" as UC05
+  usecase "UC06 Ofertar disciplina\ncom professor" as UC06
+  usecase "UC07 Abrir período\nde matrículas" as UC07
+  usecase "UC08 Encerrar período\nde matrículas" as UC08
+  usecase "UC09 Ativar ou cancelar\ndisciplinas (mín. 3)" as UC09
+  usecase "UC10 Consultar ofertas\ne vagas" as UC10
+  usecase "UC11 Matricular-se\n(4 obrigatórias + 2 optativas)" as UC11
+  usecase "UC12 Cancelar matrícula" as UC12
+  usecase "UC13 Notificar sistema\nde cobranças" as UC13
+  usecase "UC14 Consultar cobranças" as UC14
+  usecase "UC15 Consultar alunos\nda disciplina" as UC15
+}
+
+User --> UC01
+Secretaria --> UC02
+Secretaria --> UC03
+Secretaria --> UC04
+Secretaria --> UC05
+Secretaria --> UC07
+Secretaria --> UC08
+Secretaria --> UC14
+Aluno --> UC10
+Aluno --> UC11
+Aluno --> UC12
+Aluno --> UC14
+Professor --> UC15
+Relogio --> UC08
+
+UC06 .> UC05 : <<extend>>
+UC08 ..> UC09 : <<include>>
+UC08 ..> UC13 : <<include>>
+UC11 ..> UC13 : <<include>>
+UC12 ..> UC13 : <<include>>
+UC13 --> Cobrancas
+
+note right of UC11
+  Período aberto e dentro das datas.
+  Oferta com 60 alunos fica LOTADA
+  (inscrições encerradas).
+end note
+note right of UC09
+  >= 3 alunos: ATIVA
+  < 3 alunos: CANCELADA
+end note
+@enduml
