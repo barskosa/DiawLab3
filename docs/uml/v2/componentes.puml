@@ -1,0 +1,46 @@
+@startuml
+!pragma layout smetana
+title Matriz — Arquitetura / Componentes (v2)
+skinparam shadowing false
+skinparam backgroundColor #FFF8E7
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #111111
+  BorderThickness 2
+}
+skinparam node {
+  BorderColor #111111
+  BorderThickness 2
+}
+
+node "Navegador" {
+  component "SPA React + Vite" as SPA {
+    portout " " as p1
+  }
+  component "AuthContext\n(JWT em localStorage)" as AUTH
+}
+
+node "Spring Boot API (Java 25)" as API {
+  component "SecurityFilterChain\nOAuth2 Resource Server (JWT HS256)" as SEC
+  component "Controllers REST\n/api/**" as CTRL
+  component "Services\n(regras de matrícula)" as SVC
+  component "Domínio\n(model)" as DOM
+  component "Repositories\nSpring Data MongoDB" as REPO
+  component "EncerramentoAgendado\n@Scheduled" as JOB
+  interface "SistemaCobrancas" as PORTA
+  component "SistemaCobrancasLocal" as ADAPT
+}
+database "MongoDB Atlas\nusuarios · cursos · disciplinas\ncurriculos · ofertas · matriculas · cobrancas" as DB
+
+SPA --> AUTH
+SPA --> SEC : HTTPS JSON\nBearer token
+SEC --> CTRL
+CTRL --> SVC
+SVC --> DOM
+SVC --> REPO
+JOB --> SVC
+SVC --> PORTA : notifica inscrição
+PORTA <|.. ADAPT
+ADAPT --> REPO
+REPO --> DB
+@enduml

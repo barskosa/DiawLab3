@@ -1,0 +1,60 @@
+@startuml
+!pragma layout smetana
+title Matriz — Diagrama de Pacotes (v2 · estrutura real do repositório)
+skinparam shadowing false
+skinparam backgroundColor #FFF8E7
+skinparam package {
+  BorderColor #111111
+  BorderThickness 2
+  BackgroundColor #FFFFFF
+}
+
+package "frontend (React 19 + Vite 7)" as FE {
+  package "pages/aluno" as PA
+  package "pages/professor" as PP
+  package "pages/secretaria" as PS
+  package components
+  package auth
+  package api
+  package utils
+}
+
+package "backend · br.com.matriz (Spring Boot 4 · Java 25)" as BE {
+  package controller
+  package dto
+  package service
+  package model
+  package repository
+  package integracao
+  package security
+  package config
+  package exception
+  package seed
+}
+database "MongoDB Atlas" as DB
+
+PA ..> components
+PP ..> components
+PS ..> components
+PA ..> api
+PP ..> api
+PS ..> api
+auth ..> api
+components ..> utils
+api ..> controller : HTTP/JSON\nAuthorization: Bearer JWT
+
+controller ..> service
+controller ..> dto
+controller ..> security
+service ..> model
+service ..> repository
+service ..> integracao
+service ..> dto
+integracao ..> repository
+repository ..> model
+config ..> security
+config ..> service
+seed ..> service
+model ..> exception
+repository ..> DB
+@enduml
