@@ -63,6 +63,24 @@ class AutenticacaoIntegrationTest extends BaseIntegracao {
     }
 
     @Test
+    void corsAceitaFrontConfiguradoEMesmaOrigemERecusaOrigemDesconhecida() throws Exception {
+        String corpo = "{\"login\":\"secretaria\",\"senha\":\"secretaria123\"}";
+        // front-end publicado em origem configurada (ex.: docker compose na porta 3000)
+        mvc.perform(post("/api/auth/login").header("Origin", "http://localhost:3000")
+                        .contentType(MediaType.APPLICATION_JSON).content(corpo))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:3000"));
+        // atrás de proxy que preserva o Host (Vite/Nginx): mesma origem, qualquer porta
+        mvc.perform(post("/api/auth/login").header("Origin", "http://localhost:5174").header("Host", "localhost:5174")
+                        .contentType(MediaType.APPLICATION_JSON).content(corpo))
+                .andExpect(status().isOk());
+        // site desconhecido
+        mvc.perform(post("/api/auth/login").header("Origin", "https://site-malicioso.example")
+                        .contentType(MediaType.APPLICATION_JSON).content(corpo))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void validaCamposDoCadastro() throws Exception {
         postJson("/api/usuarios", tokenSecretaria, "{\"perfil\":\"ALUNO\",\"nome\":\"\",\"login\":\"a\"}")
                 .andExpect(status().isBadRequest())
