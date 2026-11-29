@@ -1,0 +1,39 @@
+# Execução local completa: MongoDB + API Spring Boot + front-end React (Nginx).
+# Para usar o MongoDB Atlas, defina MONGODB_URI (ex.: em um arquivo .env na raiz).
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: matriz-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: matriz-backend
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017}
+      MONGODB_DATABASE: ${MONGODB_DATABASE:-matriz}
+      JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-de-desenvolvimento-com-32+chars}
+      SEED_ENABLED: ${SEED_ENABLED:-true}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: matriz-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
