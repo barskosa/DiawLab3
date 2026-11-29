@@ -1,0 +1,137 @@
+@startuml
+!pragma layout smetana
+title Matriz — Classes por camada (v2 · controllers, services e repositories)
+skinparam shadowing false
+skinparam backgroundColor #FFF8E7
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #111111
+  BorderThickness 2
+}
+skinparam package {
+  BorderColor #111111
+  BorderThickness 2
+}
+hide empty members
+left to right direction
+
+package controller <<REST /api>> #FFF {
+  class AuthController {
+    +login(LoginRequest): LoginResponse
+    +me(usuarioId): UsuarioResponse
+  }
+  class CursoController
+  class DisciplinaController
+  class UsuarioController
+  class CurriculoController {
+    +criar()
+    +abrir(id)
+    +encerrar(id)
+    +adicionarOferta()
+    +alterarProfessor()
+  }
+  class AlunoController {
+    +painel()
+    +matricular()
+    +cancelar(id)
+    +cobrancas()
+  }
+  class ProfessorController {
+    +ofertas()
+    +alunos(ofertaId)
+  }
+  class CobrancaController
+}
+
+package service #C6FF3D {
+  class AuthService {
+    +login(LoginRequest): LoginResponse
+  }
+  class CursoService
+  class DisciplinaService
+  class UsuarioService {
+    +buscarAluno(id): Aluno
+    +buscarProfessor(id): Professor
+  }
+  class CurriculoService {
+    +abrirMatriculas(id)
+    +encerrarMatriculas(id): EncerramentoResponse
+    +encerrarVencidos(): int
+  }
+  class MatriculaService {
+    +painel(alunoId)
+    +matricular(alunoId, req)
+    +cancelar(alunoId, matriculaId)
+  }
+  class TurmaService {
+    +minhasOfertas(professorId)
+    +alunos(professorId, ofertaId)
+  }
+  class CobrancaService {
+    +notificar(alunoId, curriculo, definitiva)
+  }
+  class AtualizadorOferta {
+    +alterar(ofertaId, Consumer<Oferta>): Oferta
+  }
+  class VisaoOfertas {
+    +ofertas(lista)
+    +matriculas(lista)
+  }
+}
+
+package security #FF4FD8 {
+  class TokenService {
+    +emitir(Usuario): TokenEmitido
+  }
+}
+package config #FFD23F {
+  class SecurityConfig
+  class EncerramentoAgendado {
+    +encerrarPeriodosVencidos()
+  }
+}
+package integracao #B69CFF {
+  interface SistemaCobrancas
+  class SistemaCobrancasLocal
+}
+package repository <<Spring Data MongoDB>> #FFF {
+  interface UsuarioRepository
+  interface CursoRepository
+  interface DisciplinaRepository
+  interface CurriculoRepository
+  interface OfertaRepository
+  interface MatriculaRepository
+  interface CobrancaRepository
+}
+
+AuthController --> AuthService
+CursoController --> CursoService
+DisciplinaController --> DisciplinaService
+UsuarioController --> UsuarioService
+CurriculoController --> CurriculoService
+AlunoController --> MatriculaService
+AlunoController --> CobrancaService
+ProfessorController --> TurmaService
+CobrancaController --> CobrancaService
+
+AuthService --> TokenService
+AuthService --> UsuarioRepository
+MatriculaService --> AtualizadorOferta
+MatriculaService --> CurriculoService
+MatriculaService --> CobrancaService
+MatriculaService --> MatriculaRepository
+CurriculoService --> AtualizadorOferta
+CurriculoService --> CobrancaService
+CurriculoService --> CurriculoRepository
+CurriculoService --> OfertaRepository
+CobrancaService --> SistemaCobrancas
+SistemaCobrancas <|.. SistemaCobrancasLocal
+SistemaCobrancasLocal --> CobrancaRepository
+AtualizadorOferta --> OfertaRepository
+EncerramentoAgendado --> CurriculoService
+CursoService --> CursoRepository
+DisciplinaService --> DisciplinaRepository
+UsuarioService --> UsuarioRepository
+TurmaService --> MatriculaRepository
+@enduml
