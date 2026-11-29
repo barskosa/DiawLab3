@@ -182,7 +182,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .grid { display: grid; gap: var(--space-5); }
 .grid--cards { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .grid--stats { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-.grid--2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.grid--2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; }
 .row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .spread { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .stack { display: grid; gap: var(--space-3); }
