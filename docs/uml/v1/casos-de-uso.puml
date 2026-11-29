@@ -1,0 +1,56 @@
+@startuml
+!pragma layout smetana
+title Matriz — Diagrama de Casos de Uso (v1 · modelo de análise)
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor #FFF8E7
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #111111
+  BorderThickness 2
+}
+skinparam rectangle {
+  BorderColor #111111
+  BorderThickness 2
+}
+
+actor Usuário as User
+actor Aluno
+actor Professor
+actor Secretaria
+actor "Sistema de Cobranças" as Cobrancas <<sistema>>
+Aluno --|> User
+Professor --|> User
+Secretaria --|> User
+
+rectangle "Sistema de Matrículas" {
+  usecase "Efetuar login" as UC01
+  usecase "Manter cursos" as UC02
+  usecase "Manter disciplinas" as UC03
+  usecase "Manter alunos e professores" as UC04
+  usecase "Gerar currículo do semestre" as UC05
+  usecase "Definir período de matrículas" as UC06
+  usecase "Matricular-se em disciplina" as UC07
+  usecase "Cancelar matrícula" as UC08
+  usecase "Consultar alunos da disciplina" as UC09
+  usecase "Notificar cobrança" as UC10
+}
+
+User --> UC01
+Secretaria --> UC02
+Secretaria --> UC03
+Secretaria --> UC04
+Secretaria --> UC05
+Secretaria --> UC06
+Aluno --> UC07
+Aluno --> UC08
+Professor --> UC09
+UC07 ..> UC10 : <<include>>
+UC10 --> Cobrancas
+
+note right of UC07
+  4 obrigatórias + 2 optativas.
+  Máximo de 60 alunos por disciplina.
+end note
+@enduml
