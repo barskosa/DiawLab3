@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../../api/client.js";
 import { Empty, Field, Loading, Modal, useToast } from "../../components/ui.jsx";
 import { useApi } from "../../components/useApi.js";
+import { corPara } from "../../utils/format.js";
 import { Confirmar, useFormulario } from "./comum.jsx";
 
 function FormCurso({ curso, onSalvo, onClose }) {
@@ -32,11 +33,16 @@ function FormCurso({ curso, onSalvo, onClose }) {
 }
 
 export default function Cursos() {
-  const { dados, carregando, recarregar } = useApi(() => api.get("/cursos"));
+  const { dados: catalogo, carregando, recarregar } = useApi(async () => {
+    const [cursos, disciplinas] = await Promise.all([api.get("/cursos"), api.get("/disciplinas")]);
+    return { cursos, disciplinas };
+  });
   const [editando, setEditando] = useState(null);
   const [excluindo, setExcluindo] = useState(null);
   const toast = useToast();
   if (carregando) return <Loading />;
+  const dados = catalogo.cursos;
+  const disciplinasDo = (cursoId) => catalogo.disciplinas.filter((d) => d.cursoId === cursoId);
 
   return (
     <main className="page">
@@ -55,6 +61,12 @@ export default function Cursos() {
               <span className="eyebrow">{c.totalDisciplinas} disciplina(s)</span>
               <h2>{c.nome}</h2>
               <div className="stat"><span className="stat__value">{c.creditos}</span><span className="stat__label">créditos</span></div>
+              <div className="chips" aria-label={`Disciplinas de ${c.nome}`}>
+                {disciplinasDo(c.id).length === 0 && <small className="muted">Nenhuma disciplina ainda.</small>}
+                {disciplinasDo(c.id).map((d) => (
+                  <span key={d.id} className="badge badge--plain mono" title={d.nome} style={{ background: corPara(d.codigo) }}>{d.codigo}</span>
+                ))}
+              </div>
               <div className="row">
                 <button className="btn btn--sm" onClick={() => setEditando(c)}>Editar</button>
                 <button className="btn btn--sm btn--danger" onClick={() => setExcluindo(c)}>Excluir</button>
