@@ -1,0 +1,41 @@
+.slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.slot {
+  min-height: 150px; border: var(--border); border-radius: var(--radius); padding: 14px;
+  display: flex; flex-direction: column; gap: 8px; background: var(--card); box-shadow: var(--shadow-sm);
+  position: relative;
+}
+.slot__tipo { font: 700 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.1em; }
+.slot--vazio { background: transparent; border-style: dashed; box-shadow: none; justify-content: center; align-items: center; text-align: center; color: var(--muted); }
+.slot--OBRIGATORIA:not(.slot--vazio) { background: var(--blue); color: #fff; }
+.slot--OPTATIVA:not(.slot--vazio) { background: var(--pink); }
+.slot__codigo { font: 700 1.5rem var(--mono); letter-spacing: -0.04em; }
+.slot__nome { font-weight: 600; font-size: 0.9rem; line-height: 1.2; flex: 1; }
+.slot .btn { align-self: flex-start; }
+.slot .badge { align-self: flex-start; }
+
+.oferta { padding: 0; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease); }
+.oferta:hover { transform: translate(-2px, -2px) rotate(-0.4deg); box-shadow: var(--shadow-lg); }
+.oferta__topo { padding: 14px 18px; border-bottom: var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.oferta__codigo { font: 700 1.25rem var(--mono); }
+.oferta__corpo { padding: 16px 18px 18px; display: grid; gap: 12px; flex: 1; }
+.oferta__nome { font-size: 1.15rem; font-weight: 700; line-height: 1.15; }
+.oferta__meta { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 0.85rem; color: var(--ink-2); font-weight: 500; }
+.oferta__acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.oferta--inscrito { outline: 4px solid var(--ink); outline-offset: -1px; }
+
+.resumo { display: grid; grid-template-columns: 1fr; gap: 24px; }
+.cobranca-card--wide { grid-template-columns: minmax(240px, 320px) 1fr; gap: 28px; align-items: center; }
+.cobranca-card--wide > div { display: grid; gap: 10px; }
+.cobranca-card { display: grid; gap: 12px; align-content: start; }
+.cobranca-card__total { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.cobranca-itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.9rem; }
+.cobranca-itens li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px dotted var(--ink); padding-bottom: 4px; }
+
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.toolbar .input { max-width: 300px; }
+
+@media (max-width: 1000px) {
+  .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cobranca-card--wide { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) { .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
