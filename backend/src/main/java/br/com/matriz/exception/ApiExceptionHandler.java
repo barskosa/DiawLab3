@@ -26,7 +26,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(RegraNegocioException.class)
     ResponseEntity<Erro> regra(RegraNegocioException e) {
-        return ResponseEntity.unprocessableContent().body(Erro.de(e.getMessage()));
+        return ResponseEntity.status(422).body(Erro.de(e.getMessage()));
     }
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)
