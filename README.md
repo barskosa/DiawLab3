@@ -77,6 +77,7 @@
 * 📄 **Enunciado:** [`docs/enunciado-lab03.pdf`](docs/enunciado-lab03.pdf)
 * 🧩 **Modelos UML (todas as versões):** [`docs/uml`](docs/uml)
 * 🔁 **Histórico de modelagem v1 → v2 e alinhamento com o código:** [`docs/MODELAGEM.md`](docs/MODELAGEM.md)
+* 🚀 **Aplicação publicada (Render + MongoDB Atlas):** <https://matriz-lab3.onrender.com> — use as [contas de demonstração](#-contas-de-demonstração); o primeiro acesso pode levar ~1 min (plano gratuito)
 * 🌐 **Aplicação local:** <http://localhost:5173> (Vite) · <http://localhost:3000> (Docker Compose)
 
 ---
@@ -377,6 +378,24 @@ O cenário inclui: **ES102 lotada (60/60)**, disciplinas **abaixo do mínimo** (
 
 ## 🚀 Deploy
 
+### Render + MongoDB Atlas (publicado)
+
+O arquivo [`render.yaml`](render.yaml) é um *Blueprint* do Render que publica os dois serviços a partir deste repositório:
+
+| Serviço | Tipo no Render | URL |
+| :-- | :-- | :-- |
+| Front-end (React + Vite) | Site estático (CDN) | <https://matriz-lab3.onrender.com> |
+| API (Spring Boot) | Web service Docker (`backend/Dockerfile`) | <https://matriz-lab3-api.onrender.com> |
+
+1. No Atlas, em **Network Access**, libere `0.0.0.0/0` (o plano gratuito do Render não tem IP de saída fixo).
+2. No Render: **New → Blueprint**, selecione o repositório e informe o `MONGODB_URI` quando solicitado. O `JWT_SECRET` é gerado automaticamente.
+3. A cada push no `main`, o Render publica novamente o serviço cujos arquivos mudaram.
+
+> [!NOTE]
+> No plano gratuito a API hiberna após 15 minutos sem uso; o primeiro acesso depois disso leva cerca de 1 minuto. O front-end continua no ar e mostra a mensagem de erro até a API acordar — basta tentar o login novamente.
+
+### Outros provedores
+
 1. **Build:**
 
 ```bash
@@ -405,6 +424,7 @@ As imagens Docker (`backend/Dockerfile`, `frontend/Dockerfile`) podem ser public
 ├── LICENSE                       # ⚖️ Licença MIT
 ├── .github/workflows/ci.yml      # 🤖 CI: testes e build a cada push
 ├── docker-compose.yml            # 🐳 MongoDB + API + front-end
+├── render.yaml                   # 🚀 Blueprint de deploy no Render (API Docker + site estático)
 ├── .env.example                  # 🧩 Variáveis do docker-compose (Atlas)
 │
 ├── docs/

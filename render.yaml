@@ -1,0 +1,48 @@
+# Blueprint do Render: publica a API (Docker) e o front-end (site estático) a partir deste repositório.
+# No Render: New → Blueprint → selecione o repositório. Será pedido apenas o MONGODB_URI (Atlas).
+# Se o Render acrescentar um sufixo aos nomes (nome já em uso), ajuste VITE_API_URL e CORS_ALLOWED_ORIGINS.
+services:
+  - type: web
+    name: matriz-lab3-api
+    runtime: docker
+    plan: free
+    region: virginia # mais próxima do cluster Atlas em São Paulo entre as regiões do Render
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: MONGODB_URI
+        sync: false # informado no painel do Render (não fica no repositório)
+      - key: MONGODB_DATABASE
+        value: matriz
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION_MINUTES
+        value: "480"
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://matriz-lab3.onrender.com
+      - key: SEED_ENABLED
+        value: "true" # só popula se o banco estiver vazio
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k # cabe nos 512 MB do plano gratuito
+
+  - type: web
+    name: matriz-lab3
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    buildFilter:
+      paths:
+        - frontend/**
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        value: https://matriz-lab3-api.onrender.com/api
+    routes:
+      - type: rewrite # SPA: rotas do React Router caem no index.html
+        source: /*
+        destination: /index.html
